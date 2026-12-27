@@ -93,9 +93,16 @@ class QuantumSimulator:
         """Returns exact Born-rule probabilities |amplitude|^2 for all 2^N basis states."""
         return np.abs(self.state) ** 2
 
-if __name__ == "__main__":
-    sim = QuantumSimulator(2)
-    sim.h(0)
-    sim.cnot(0, 1)
-    print("Bell State probabilities:", sim.get_probabilities())
+    def measure(self, shots: int = 1000) -> dict:
+        """Simulates `shots` projective measurements and returns outcome counts."""
+        probs = self.get_probabilities()
+        # Generate binary labels: ['00', '01', '10', '11'] for N=2
+        labels = [
+            format(i, f"0{self.num_qubits}b") for i in range(2**self.num_qubits)
+        ]
+        samples = np.random.choice(labels, size=shots, p=probs)
+        values, counts = np.unique(samples, return_counts=True)
+        return {str(v): int(c) for v, c in zip(values, counts)}
+
+
 
